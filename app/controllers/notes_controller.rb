@@ -1,6 +1,6 @@
 class NotesController < ApplicationController
   before_action :set_parent, only: [:new, :create]
-  before_action :set_note, only: [:show, :edit, :update, :destroy, :move, :assign]
+  before_action :set_note, only: [:show, :edit, :update, :destroy, :move, :assign, :update_content]
 
   def show
   end
@@ -69,6 +69,11 @@ class NotesController < ApplicationController
   def assign
     @note.update(dossier_id: params[:dossier_id], folder_id: nil)
     redirect_to params[:redirect_to] || filter_inbox_action_items_path, notice: "Notitie toegewezen aan dossier"
+  end
+
+  def update_content
+    @note.update(content: params[:content])
+    render plain: helpers.markdown(@note.content.to_s)
   end
 
   private
