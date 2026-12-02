@@ -64,6 +64,7 @@ Rails.application.routes.draw do
     member do
       patch :move
       patch :assign
+      patch :update_content
     end
     resources :party_links, only: [:create, :destroy]
   end

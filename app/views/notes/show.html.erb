@@ -27,14 +27,6 @@
                        show_all: true %>
           </div>
         </div>
-
-        <div>
-          <label class="block text-xs font-medium text-gray-500 mb-1 px-2">Inhoud</label>
-          <%= f.text_area :content,
-                          rows: 12,
-                          class: "w-full text-sm bg-transparent border border-transparent hover:border-gray-200 focus:border-blue-500 focus:outline-none focus:ring-0 rounded px-2 py-1 font-mono",
-                          data: { controller: "markdown-paste", action: "blur->auto-submit#submit" } %>
-        </div>
       <% end %>
 
       <p class="text-xs text-gray-400 mt-2 px-2">
@@ -52,12 +44,32 @@
     </div>
   </div>
 
-  <% if @note.content.present? %>
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <h2 class="text-xs font-medium text-gray-500 mb-3">Voorbeeld</h2>
-      <div class="prose prose-sm max-w-none">
-        <%= markdown(@note.content) %>
-      </div>
+  <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6"
+       data-controller="auto-save-notes"
+       data-auto-save-notes-url-value="<%= update_content_note_path(@note) %>"
+       data-auto-save-notes-param-value="content">
+    <div class="flex items-center justify-between mb-2">
+      <h3 class="text-sm font-medium text-gray-700">Inhoud</h3>
+      <button type="button" data-auto-save-notes-target="editButton" data-action="click->auto-save-notes#edit" class="text-xs text-gray-400 hover:text-gray-600" title="Bewerken">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+        </svg>
+      </button>
     </div>
-  <% end %>
+    <div class="prose prose-sm max-w-none rounded p-2 -m-2 min-h-[80px] cursor-text <%= @note.content.blank? ? 'text-gray-400' : 'text-gray-700' %>"
+         data-auto-save-notes-target="display"
+         data-action="click->auto-save-notes#edit change->auto-save-notes#toggleCheckbox">
+      <% if @note.content.present? %>
+        <%= markdown(@note.content) %>
+      <% else %>
+        <p class="italic">Nog geen inhoud</p>
+      <% end %>
+    </div>
+    <%= text_area_tag :content, @note.content,
+        rows: 10,
+        placeholder: "Inhoud... (markdown ondersteund)",
+        class: "hidden w-full px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none overflow-hidden",
+        data: { controller: "markdown-paste", auto_save_notes_target: "notes", action: "input->auto-save-notes#scheduleAutoSave input->auto-save-notes#autoResize blur->auto-save-notes#blur" } %>
+    <p class="text-xs text-gray-400 mt-1" data-auto-save-notes-target="status"></p>
+  </div>
 </div>
