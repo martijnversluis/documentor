@@ -35,9 +35,22 @@ class DocumentsController < ApplicationController
     end
 
     if @document.update(update_params)
-      redirect_to parent_path(@document), notice: "Document bijgewerkt"
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.replace("document-breadcrumb", partial: "documents/breadcrumb", locals: { document: @document }),
+            turbo_stream.update("document-save-status", "Opgeslagen #{Time.current.strftime("%H:%M:%S")}")
+          ]
+        end
+        format.html { redirect_to parent_path(@document), notice: "Document bijgewerkt" }
+      end
     else
-      render :edit, status: :unprocessable_entity
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update("document-save-status", "Opslaan mislukt: #{@document.errors.full_messages.to_sentence}"), status: :unprocessable_entity
+        end
+        format.html { render :edit, status: :unprocessable_entity }
+      end
     end
   end
 
