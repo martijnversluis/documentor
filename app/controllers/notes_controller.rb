@@ -30,9 +30,22 @@ class NotesController < ApplicationController
     end
 
     if @note.update(update_params)
-      redirect_to parent_path(@note), notice: "Notitie bijgewerkt"
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.replace("note-breadcrumb", partial: "notes/breadcrumb", locals: { note: @note }),
+            turbo_stream.update("note-save-status", "Opgeslagen #{Time.current.strftime("%H:%M:%S")}")
+          ]
+        end
+        format.html { redirect_to parent_path(@note), notice: "Notitie bijgewerkt" }
+      end
     else
-      render :edit, status: :unprocessable_entity
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update("note-save-status", "Opslaan mislukt: #{@note.errors.full_messages.to_sentence}"), status: :unprocessable_entity
+        end
+        format.html { render :edit, status: :unprocessable_entity }
+      end
     end
   end
 

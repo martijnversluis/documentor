@@ -1,40 +1,63 @@
 <div class="max-w-4xl mx-auto space-y-6">
-  <div class="flex items-center justify-between">
-    <div>
-      <div class="flex items-center space-x-2 text-sm text-gray-500 mb-1">
-        <% if @note.folder %>
-          <%= link_to @note.folder.dossier.name, @note.folder.dossier, class: "hover:text-gray-700" %>
-          <span>/</span>
-          <%= link_to @note.folder.name, @note.folder.dossier, class: "hover:text-gray-700" %>
-          <span>/</span>
-        <% elsif @note.dossier %>
-          <%= link_to @note.dossier.name, @note.dossier, class: "hover:text-gray-700" %>
-          <span>/</span>
-        <% else %>
-          <%= link_to "Inbox", filter_inbox_action_items_path, class: "hover:text-gray-700" %>
-          <span>/</span>
-        <% end %>
-      </div>
-      <h1 class="text-2xl font-bold text-gray-900"><%= @note.title %></h1>
-      <p class="text-sm text-gray-500 mt-1">
-        <%= @note.display_date.strftime("%d-%m-%Y %H:%M") %>
+  <div class="flex items-start justify-between gap-4">
+    <div class="flex-1 min-w-0">
+      <%= render "notes/breadcrumb", note: @note %>
+
+      <%= form_with model: @note, class: "space-y-3", data: { controller: "auto-submit" } do |f| %>
+        <div>
+          <%= f.text_field :title,
+                           class: "w-full text-2xl font-bold text-gray-900 bg-transparent border border-transparent hover:border-gray-200 focus:border-blue-500 focus:outline-none focus:ring-0 rounded px-2 py-1 -ml-2",
+                           data: { action: "blur->auto-submit#submit" } %>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1 px-2">Datum</label>
+            <%= f.datetime_local_field :occurred_at,
+                                       value: @note.occurred_at&.strftime("%Y-%m-%dT%H:%M"),
+                                       class: "w-full text-sm bg-transparent border border-transparent hover:border-gray-200 focus:border-blue-500 focus:outline-none focus:ring-0 rounded px-2 py-1",
+                                       data: { action: "change->auto-submit#submit" } %>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1 px-2">Dossier</label>
+            <%= render "shared/dossier_select",
+                       field_name: "note[dossier_id]",
+                       selected_id: @note.folder&.dossier_id || @note.dossier_id,
+                       auto_submit: true,
+                       show_all: true %>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-500 mb-1 px-2">Inhoud</label>
+          <%= f.text_area :content,
+                          rows: 12,
+                          class: "w-full text-sm bg-transparent border border-transparent hover:border-gray-200 focus:border-blue-500 focus:outline-none focus:ring-0 rounded px-2 py-1 font-mono",
+                          data: { controller: "markdown-paste", action: "blur->auto-submit#submit" } %>
+        </div>
+      <% end %>
+
+      <p class="text-xs text-gray-400 mt-2 px-2">
+        <span id="note-save-status"></span>
       </p>
-      <%= render "party_links/party_links", linkable: @note %>
+
+      <div class="mt-3">
+        <%= render "party_links/party_links", linkable: @note %>
+      </div>
     </div>
     <div class="flex items-center space-x-2">
-      <%= link_to edit_note_path(@note), class: "inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50" do %>
-        Bewerken
+      <%= button_to @note, method: :delete, data: { turbo_confirm: "Weet je zeker dat je deze notitie wilt verwijderen?" }, class: "inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-red-600 bg-white hover:bg-red-50" do %>
+        Verwijderen
       <% end %>
     </div>
   </div>
 
-  <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-    <% if @note.content.present? %>
+  <% if @note.content.present? %>
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+      <h2 class="text-xs font-medium text-gray-500 mb-3">Voorbeeld</h2>
       <div class="prose prose-sm max-w-none">
         <%= markdown(@note.content) %>
       </div>
-    <% else %>
-      <p class="text-gray-500 italic">Geen inhoud.</p>
-    <% end %>
-  </div>
+    </div>
+  <% end %>
 </div>
