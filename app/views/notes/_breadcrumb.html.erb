@@ -1,0 +1,14 @@
+<div id="note-breadcrumb" class="flex items-center space-x-2 text-sm text-gray-500 mb-1">
+  <% if note.folder %>
+    <%= link_to note.folder.dossier.name, note.folder.dossier, class: "hover:text-gray-700" %>
+    <span>/</span>
+    <%= link_to note.folder.name, note.folder.dossier, class: "hover:text-gray-700" %>
+    <span>/</span>
+  <% elsif note.dossier %>
+    <%= link_to note.dossier.name, note.dossier, class: "hover:text-gray-700" %>
+    <span>/</span>
+  <% else %>
+    <%= link_to "Inbox", filter_inbox_action_items_path, class: "hover:text-gray-700" %>
+    <span>/</span>
+  <% end %>
+</div>
